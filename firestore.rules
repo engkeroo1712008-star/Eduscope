@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================
+    // Admin helper
+    // =========================
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // =========================
+    // Admin accounts
+    // =========================
+    match /admins/{userId} {
+      // An admin can read only their own admin document.
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      // Admin accounts must NOT be created/modified/deleted
+      // from the client application.
+      allow write: if false;
+    }
+
+    // =========================
+    // Academic content
+    // =========================
+    match /years/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /semesters/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /subjects/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /sections/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /files/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /videos/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // =========================
+    // Activity logs
+    // =========================
+    match /activity_logs/{document} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // =========================
+    // Settings
+    // =========================
+    match /settings/{document} {
+      allow read, write: if isAdmin();
+    }
+
+    // =========================
+    // Deny everything else
+    // =========================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

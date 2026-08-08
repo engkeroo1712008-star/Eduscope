@@ -1,0 +1,6 @@
+{
+  "name": "EduScope",
+  "description": "منصة تعليمية متكاملة لطلاب جامعة اللوتس - كلية الحاسبات والمعلومات تجمع كافة الموارد الدراسية في مكان واحد",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
